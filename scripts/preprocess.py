@@ -27,7 +27,7 @@ CENTERS = [("수영장", "올림픽수영장"), ("일산", "일산올림픽스�
 SPORTS = [
     ("특강", ["방학특강", "쥬니어특강", "주니어특강", "방특", "특별강습"]),
     ("아쿠아", ["아쿠아"]),
-    ("수영", ["수영", "수구", "아티스틱", "싱크로", "올림픽주니어", "자유형", "영법", "접영", "평영", "배영", "잠영", "턴", "스타트", "다이빙"]),
+    ("수영", ["수영", "수구", "아티스틱", "싱크로", "올림픽주니어", "자유형", "영법", "접영", "평영", "배영", "잠영", "오픈 턴", "스타트", "다이빙"]),
     ("필라테스", ["필라테스"]),
     ("요가", ["요가"]),
     ("자세교정", ["S.N.P.E", "SNPE", "메디핏", "스트레칭", "자세"]),
@@ -122,6 +122,9 @@ def load(path, today):
         p_end = period[-10:] if "~" in period else ""
         if p_end < today:
             continue
+        # 학교·기관 단체 계약 강좌는 개인이 신청하는 강좌가 아니라서 뺀다
+        if "단체" in last["강좌명"]:
+            continue
         # 종료일이 9999(무기한)여도 최근 12개월 안에 개설 기록이 없으면 운영이 끝난 것으로 본다
         y, m = int(today[:4]), int(today[5:7]) - 12
         while m <= 0:
@@ -130,7 +133,7 @@ def load(path, today):
             continue
         st, et = parse_time(last.get("시작종료시간"))
         current.append({
-            "center": center, "code": code, "name": re.sub(r"\s+", " ", last["강좌명"]).strip(),
+            "center": center, "code": code, "name": re.sub(r"^[-*·.\s]+", "", re.sub(r"\s+", " ", last["강좌명"])).strip(),
             "kind": last.get("강좌코드명", ""), "sport": sport_of(last.get("강좌코드명", ""), last["강좌명"]),
             "days": parse_days(last.get("요일")), "daysRaw": last.get("요일", ""),
             "start": st, "end": et, "capacity": num(last.get("정원")), "price": num(last.get("강좌금액")),
